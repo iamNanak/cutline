@@ -1,0 +1,18 @@
+# Git hooks. Install once with `make hooks`.
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: "*.go"
+      run: test -z "$(gofmt -l {staged_files})" || (echo "run: make fmt" && gofmt -l {staged_files} && exit 1)
+    vet:
+      glob: "*.go"
+      run: go vet ./...
+    boundaries:
+      glob: "*.go"
+      run: go test ./tools/archcheck/
+
+pre-push:
+  commands:
+    check:
+      run: make check

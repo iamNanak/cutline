@@ -1,0 +1,55 @@
+# golangci-lint v2. Run with `make lint` (the version is pinned in tools.mod).
+version: "2"
+
+run:
+  tests: true
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - errorlint      # wrap and compare errors correctly
+    - gocyclo        # keep functions simple
+    - gosec          # common security mistakes
+    - misspell
+    - nolintlint     # a //nolint must name the linter and say why
+    - revive
+    - unconvert
+    - funlen
+  settings:
+    errcheck:
+      # Writing to the terminal: if stdout/stderr is gone there is nothing
+      # useful to do with the error. Every other unchecked error still fails.
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+    gocyclo:
+      min-complexity: 15
+    funlen:
+      lines: 80
+      statements: 50
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules:
+        - name: exported
+          disabled: true # package docs are required by review, not by lint
+    gosec:
+      excludes:
+        - G204 # running programs with variable args is procx's job; args never go through a shell
+        - G304 # reading files the user named is the product
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [funlen, gosec, gocyclo]
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/iamNanak/cutline
